@@ -1,80 +1,63 @@
-# 🛡️ LKS GUARD // RENDER CLOUD AUTHENTICATION
+# 🛡️ LKS GUARD // STATIC SHA-256 AUTHENTICATION (BEZ SERWERA)
 
-Nowoczesny, bezpieczny hub centralnej autoryzacji dla Twoich stron internetowych (np. **Carrd.co**, GitHub Pages, WordPress, własne domeny), przygotowany do wdrożenia na **[Render.com](https://render.com/)**.
+Własny, w 100% statyczny system autoryzacji dla Twoich stron internetowych (**Carrd.co**, GitHub Pages, Netlify, WordPress, własne domeny) — **zero backendu, zero Render.com, zero usypiania serwera**.
 
-Ochrona stron wyposażona jest w widowiskowy, cyberpunkowy widżet blokady (**LKS Chassis Gate**) z animacją matrycy skanera, telemetrią czasu, zegarem i płynnym paskiem postępu.
+Cała weryfikacja odbywa się po stronie przeglądarki za pomocą kryptograficznego skrótu **SHA-256** oraz dziennego tokenu sesji (`SHA-256(KEY_HASH + "_" + DAY)`).
 
 ---
 
-## 🎨 Wygląd autoryzacji na stronach (LKS Chassis)
+## 🎨 Jak to działa na chronionej stronie
 
 Gdy użytkownik wchodzi na chronioną stronę (np. Carrd):
-1. **Natychmiastowa blokada**: Cała zawartość strony jest niewidoczna (`visibility: hidden`).
-2. **Cyberpunkowy panel weryfikacji**:
-   - Wyświetla się panel terminala `LKS_GUARD // SECURITY GATE`.
-   - Animowane diody LED skanera (24 bloki matrycy).
-   - Telemetria czasu i daty w czasie rzeczywistym.
-   - Komunikat `Weryfikacja sesji…`.
+1. **Natychmiastowa blokada**: Cała zawartość strony jest ukryta (`visibility: hidden`).
+2. **Cyberpunkowy panel weryfikacji (`LKS_GUARD`)**:
+   - Wyświetla się terminal z matrycą 24 diod LED, zegarem i paskiem postępu.
 3. **Autoryzacja udana (`GUARD // OK`)**:
-   - Diody i ramka zmieniają kolor na **zielony** (`#09b83e`).
-   - Ikona zamienia się w tarczę z checkmarkiem.
-   - Wyświetla się: `ACCESS_GRANTED // SESJA AKTYWNA`.
-   - Pasek postępu płynnie dobiega do 100%.
-   - Panel płynnie znika, a treść strony staje się w pełni dostępna.
+   - Ramka i diody zmieniają kolor na zielony (`#09b83e`), pasek dobiega do 100%, a strona się odblokowuje.
 4. **Brak autoryzacji (`GUARD // STOP`)**:
-   - Wyświetla się pomarańczowy/czerwony stan błędu.
-   - Komunikat: `Brak autoryzacji → Hub` lub `Sesja wygasła → Hub`.
-   - Po 1 sekundzie użytkownik zostaje automatycznie przekierowany do bramki logowania Render Hub z parametrem powrotnym (`return_url`). Po wpisaniu hasła wraca bezpośrednio do oglądanej strony.
+   - Po 1 sekundzie następuje przekierowanie do Twojego Huba (`index.html`) z parametrem `return_url`. Po wpisaniu hasła użytkownik automatycznie wraca na chronioną stronę z ważnym tokenem dziennym.
 
 ---
 
-## 🚀 Jak wdrożyć na Render.com
+## 🚀 Wdrożenie (GitHub Pages / Netlify / dowolny hosting statyczny)
 
-### Krok 1: Wypchnij kod do GitHuba
-```powershell
-git init
-git add .
-git commit -m "LKS Guard Render Edition"
-git branch -M main
-git remote add origin https://github.com/TWOJ_USER/lks-guard.git
-git push -u origin main
-```
+Nie potrzebujesz Node.js ani serwera. Wystarczy wrzucić pliki na **GitHub Pages** lub **Netlify**:
 
-### Krok 2: Utwórz Web Service na Render.com
-1. Zaloguj się na [Render.com](https://dashboard.render.com/).
-2. Kliknij **New +** -> **Web Service** i wybierz swoje repozytorium.
-3. Wybierz:
-   - **Environment**: `Node`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-   - **Plan**: `Free`
-
-### Krok 3: Zmienne środowiskowe (Environment Variables)
-- `MASTER_KEY`: Twoje hasło dostępu (tekst lub hash SHA-256).
-- `JWT_SECRET`: Dowolny długi ciąg znaków do szyfrowania tokenów.
-- `TOKEN_EXPIRES_IN`: np. `24h` lub `7d`.
+1. Wypchnij repozytorium na GitHuba.
+2. Wejdź w **Settings → Pages → Source: Deploy from a branch (`main` / `root`)**.
+3. Twój Hub będzie dostępny pod adresem np. `https://TWOJ-USER.github.io/guard/`.
 
 ---
 
-## 💻 Jak wkleić na Carrd.co lub dowolną stronę
+## 💻 Jak chronić dowolną stronę (np. Carrd.co)
 
-Masz do wyboru dwie metody:
-
-### Sposób 1: 1 linijka w sekcji `<head>` lub w elemencie `Embed` (Rekomendowany)
-Serwer na Renderze automatycznie serwuje kompletny widżet z animacjami:
+### Sposób 1: 1 linia kodu (Rekomendowany)
+Wklej w `<head>` lub elemencie `Embed` na Carrd:
 ```html
-<script src="https://twoja-nazwa.onrender.com/api/auth/client.js"></script>
+<script src="https://TWOJ-USER.github.io/guard/guard-client.js" data-hub="https://TWOJ-USER.github.io/guard/"></script>
 ```
+*(Skrypt sam wykrywa adres Huba nawet bez `data-hub`.)*
 
-### Sposób 2: Pełny kod inline
-Możesz skopiować kod z pliku [`client-guard.html`](client-guard.html) lub bezpośrednio z modala **KOD_KLIENTA_STRON** w Hubie (zakładka **RENDER INLINE**).
+### Sposób 2: Pełny widżet inline lub lekki skrypt
+Zaloguj się do Huba (`index.html`) i kliknij **KOD_KLIENTA_STRON**, aby skopiować gotowy kod dla wybranej opcji:
+- **1 LINIA (STATIC JS)** – najprostsze wdrożenie przez `guard-client.js`
+- **PEŁNY WIDŻET (INLINE)** – cały kod widżetu w jednym tagu `<script>`
+- **LEKKI (MINIMAL SHA)** – minimalna blokada bez nakładki graficznej
 
 ---
 
-## 📂 Pliki w projekcie
+## 🔑 Zmiana hasła (SHA-256)
 
-- `server.js` – Serwer Node.js/Express na Render.com (API `/api/auth/login`, `/api/auth/verify`, `/api/auth/client.js`).
-- `client-guard.html` – Gotowy podgląd i wzorzec kodu autoryzacji ze stylami i animacją.
-- `assets/client-template.js` – Szablon widżetu serwowanego przez `/api/auth/client.js`.
-- `index.html` & `index.js` – Główny panel Hub (OXY_OS / LKS Guard).
-- `render.yaml` – Konfiguracja Blueprint dla Render.com.
+1. Wpisz nowe hasło w polu logowania w Hubie — pod polem od razu zobaczysz jego skrót **SHA-256**.
+2. Podmień hash w:
+   - `index.js` (`CONFIG.ALLOWED_HASHES` i `CONFIG.DEFAULT_TARGET_HASH`)
+   - `guard-client.js` (`ALLOWED_HASHES`)
+
+---
+
+## 📂 Struktura projektu
+
+- `index.html`, `index.css`, `index.js` – Główny panel Hub (OXY_OS / LKS Guard)
+- `guard-client.js` – Samodzielny skrypt ochronny (LKS Chassis Gate + SHA-256)
+- `client-guard.html` – Przykładowa strona podglądu chroniona przez `guard-client.js`
+- `assets/` – Ikony i grafiki tła
