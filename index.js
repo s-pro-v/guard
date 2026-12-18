@@ -811,7 +811,7 @@ function getEffectiveHubUrl() {
             return (window.location.origin + basePath).replace(/\/$/, "");
         }
     }
-    return "https://twoj-user.github.io/guard";
+    return "https://s-pro-v.github.io/guard";
 }
 
 function switchClientTab(tabName) {
@@ -848,10 +848,11 @@ async function updateClientSnippetView() {
 
     if (currentClientTab === "static_one") {
         txt.value = "<!-- ============================================== -->\n" +
-            "<!-- LKS GUARD // STATIC SHA-256 (1 LINIA KODU)     -->\n" +
+            "<!-- LKS GUARD // STATIC SHA-256 (JSDELIVR CDN)     -->\n" +
             "<!-- Wklej w <head> lub Embed na Carrd / GitHub     -->\n" +
             "<!-- ============================================== -->\n" +
-            "<script src=\"" + hubUrl + "/guard-client.js\" data-hub=\"" + hubUrl + "/\"><\/script>";
+            "<meta name=\"robots\" content=\"noindex, nofollow, noarchive, nosnippet\">\n" +
+            "<script src=\"https://cdn.jsdelivr.net/gh/s-pro-v/guard@main/guard-client.js\" data-hub=\"" + hubUrl + "/\"><\/script>";
     } else if (currentClientTab === "static_inline") {
         txt.value = "// Ładowanie pełnego kodu widżetu guard-client.js…";
         var src = await loadGuardClientSource();

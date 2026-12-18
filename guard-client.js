@@ -2,6 +2,7 @@
   "use strict";
 
   // Automatyczne wykrywanie adresu Huba z atrybutu data-hub lub ścieżki skryptu
+  var DEFAULT_HUB_URL = "https://s-pro-v.github.io/guard/";
   var currentScript = document.currentScript;
   var HUB_URL = "";
   if (currentScript) {
@@ -10,12 +11,14 @@
     } else if (currentScript.src) {
       try {
         var scriptUrl = new URL(currentScript.src);
-        HUB_URL = scriptUrl.origin + scriptUrl.pathname.replace(/\/[^\/]*$/, "/");
+        if (scriptUrl.hostname.indexOf("jsdelivr.net") === -1) {
+          HUB_URL = scriptUrl.origin + scriptUrl.pathname.replace(/\/[^\/]*$/, "/");
+        }
       } catch (e) {}
     }
   }
   if (!HUB_URL) {
-    HUB_URL = location.origin + "/";
+    HUB_URL = DEFAULT_HUB_URL;
   }
 
   var SK = "lks_vault_auth";
